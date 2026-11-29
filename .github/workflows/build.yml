@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
 
       - name: Install Android 36 build components
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Test, synchronize runtime and build ARM64 APK
         run: bash tooling/build-apk.sh
