@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "runtimeVersion": "1.1.0",
+  "abi": "arm64-v8a",
+  "archive": "runtime/rootfs.tar.gz",
+  "sha256": "9a613ea1559c1bb75e25c084f4e062245887801314ce3fc1a028782623cf82b4",
+  "bytes": 87452300,
+  "uncompressedBytes": 332527319,
+  "ubuntuVersion": "24.04.5",
+  "nodeVersion": "24.22.1",
+  "agySource": "https://antigravity.google/cli/install.sh"
+}

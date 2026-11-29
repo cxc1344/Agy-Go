@@ -1,7 +1,7 @@
 name: agy_go
 description: Industrial mobile workbench for Google Antigravity (PRoot local agy CLI + Remote Control + Official WebView).
 publish_to: none
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -16,6 +16,9 @@ dependencies:
     path: ../packages/agy_client
   agy_remote:
     path: ../packages/agy_remote
+  xterm: ^4.0.0
+  shared_preferences: ^2.5.6
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:
@@ -25,7 +28,7 @@ dev_dependencies:
 
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false
   image_path: "assets/icon/agy_go_icon.jpg"
 
 flutter:
@@ -33,3 +36,4 @@ flutter:
   assets:
     - assets/icon/agy_go_icon.jpg
     - assets/icon/agy_go_mark.svg
+    - assets/runtime/

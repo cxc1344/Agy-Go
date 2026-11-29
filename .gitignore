@@ -1,0 +1,18 @@
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.gradle/
+**/build/
+**/local.properties
+**/.cxx/
+.idea/
+*.iml
+runtime/.cache/
+runtime/.native-build/
+runtime/.build-*/
+runtime/out/
+dist/
+.DS_Store
+# 87 MB runtime image: distributed as the v1.1.0-runtime Release asset,
+# downloaded and sha256-verified by tooling/build-apk.sh when absent.
+app/assets/runtime/rootfs.tar.gz

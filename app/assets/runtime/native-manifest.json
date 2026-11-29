@@ -1,0 +1,22 @@
+{
+  "abi": "arm64-v8a",
+  "prootVersion": "5.1.107.102",
+  "libraries": {
+    "libandroid-shmem.so": {
+      "bytes": 14432,
+      "sha256": "0bd211431c1436f7fa8032b5f2a15b64c7dcd989dfef00d5388dd7085b8ce976"
+    },
+    "libproot-loader.so": {
+      "bytes": 18136,
+      "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+    },
+    "libproot.so": {
+      "bytes": 264136,
+      "sha256": "b53fb874e53b9a92fa1b3b3aae67857fde9e259eec6589bcf948358a13688c87"
+    },
+    "libtalloc.so": {
+      "bytes": 67544,
+      "sha256": "6c9c4b60fd8409891a689231cad806e79c259ba724bab3c2c5faca3486855e79"
+    }
+  }
+}

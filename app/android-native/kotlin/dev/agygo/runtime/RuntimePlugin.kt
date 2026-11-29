@@ -10,75 +10,52 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * Registers `agy/runtime` and `agy/runtime/events` channels (modeled on DSH-Go RuntimePlugin.kt).
- */
-class RuntimePlugin(
-    private val context: Context,
-    messenger: BinaryMessenger
-) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
-
-    private val process = AgyProcess(context)
-    private val mainHandler = Handler(Looper.getMainLooper())
+/** Thin Flutter bridge. No install/process operation is owned by this plugin. */
+class RuntimePlugin(context: Context, messenger: BinaryMessenger) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+    private val app = context.applicationContext
+    private val controller = AgyRuntimeController.get(app)
+    private val main = Handler(Looper.getMainLooper())
     private var eventSink: EventChannel.EventSink? = null
-    private var remoteControlActive = false
+    private val sink = AgyRuntimeController.Sink { event -> main.post { eventSink?.success(event) } }
 
     init {
         MethodChannel(messenger, "agy/runtime").setMethodCallHandler(this)
         EventChannel(messenger, "agy/runtime/events").setStreamHandler(this)
-    }
-
-    private fun currentStatus(): Map<String, Any> = mapOf(
-        "phase" to when {
-            !process.isInstalled() -> "notInstalled"
-            process.isRunning() -> "running"
-            else -> "stopped"
-        },
-        "bridgeUrl" to "http://127.0.0.1:4080",
-        "remoteControlActive" to remoteControlActive,
-        "message" to ""
-    )
-
-    private fun emit(event: Map<String, Any>) {
-        mainHandler.post { eventSink?.success(event) }
+        controller.addSink(sink)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "status" -> result.success(currentStatus())
-            "start", "restart" -> {
-                val rc = call.argument<Boolean>("remoteControl") ?: true
-                remoteControlActive = rc
-                if (call.method == "restart") process.stop()
-                val svc = Intent(context, AgyForegroundService::class.java)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(svc)
-                } else {
-                    context.startService(svc)
-                }
-                try {
-                    process.start(enableRemoteControl = rc) { line ->
-                        emit(mapOf("type" to "log", "line" to line))
-                    }
-                    emit(mapOf("type" to "status", "status" to currentStatus()))
-                    result.success(null)
-                } catch (e: Exception) {
-                    result.error("START_FAILED", e.message, null)
-                }
+            "status" -> result.success(controller.status())
+            "install" -> controller.install(completion(result, "INSTALL_FAILED"))
+            "start" -> {
+                startService()
+                controller.start(completion(result, "START_FAILED"))
             }
-            "stop" -> {
-                process.stop()
-                context.stopService(Intent(context, AgyForegroundService::class.java))
-                emit(mapOf("type" to "status", "status" to currentStatus()))
-                result.success(null)
+            "restart" -> {
+                startService()
+                controller.restart(completion(result, "RESTART_FAILED"))
+            }
+            "stop" -> controller.stop { error ->
+                app.stopService(Intent(app, AgyForegroundService::class.java))
+                if (error == null) result.success(null) else result.error("STOP_FAILED", error.message, null)
             }
             else -> result.notImplemented()
         }
     }
 
+    private fun completion(result: MethodChannel.Result, code: String) = AgyRuntimeController.Done { error ->
+        if (error == null) result.success(null) else result.error(code, error.message, null)
+    }
+
+    private fun startService() {
+        val intent = Intent(app, AgyForegroundService::class.java).setAction(AgyForegroundService.ACTION_START)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) app.startForegroundService(intent) else app.startService(intent)
+    }
+
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         eventSink = events
-        emit(mapOf("type" to "status", "status" to currentStatus()))
+        main.post { eventSink?.success(mapOf("type" to "status", "status" to controller.status())) }
     }
 
     override fun onCancel(arguments: Any?) {
