@@ -1,8 +1,9 @@
-name: Build APK
+name: Build and test Agy-Go
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -18,26 +19,24 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.1'
           channel: stable
           cache: true
 
-      - name: Generate Android host project
-        working-directory: app
-        run: |
-          if [ ! -d android ]; then
-            flutter create --platforms=android --org dev.agygo --project-name agy_go .
-          fi
-          mkdir -p android/app/src/main/kotlin/dev/agygo/runtime
-          cp -r android-native/kotlin/dev/agygo/runtime/* android/app/src/main/kotlin/dev/agygo/runtime/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-      - name: Build release APK
-        working-directory: app
-        run: |
-          flutter pub get
-          flutter build apk --release
+      - name: Install Android 36 build components
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
-      - name: Upload APK
+      - name: Test, synchronize runtime and build ARM64 APK
+        run: bash tooling/build-apk.sh
+
+      - name: Upload APK and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: agy-go-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          name: agy-go-v1.1.0-arm64
+          path: |
+            dist/Agy-Go-v1.1.0-arm64-release.apk
+            dist/Agy-Go-v1.1.0-arm64-release.apk.sha256
