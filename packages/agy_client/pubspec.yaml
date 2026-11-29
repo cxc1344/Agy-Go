@@ -1,0 +1,9 @@
+name: agy_client
+description: Pure Dart client for Google Antigravity local bridge, Remote Control, and Remote Agents.
+version: 0.4.0
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  http: ^1.2.2
