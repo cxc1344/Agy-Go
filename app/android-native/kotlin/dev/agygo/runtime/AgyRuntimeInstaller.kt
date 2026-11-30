@@ -1,8 +1,11 @@
 package dev.agygo.runtime
 
 import android.content.Context
+import io.flutter.FlutterInjector
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.security.DigestInputStream
 import java.security.MessageDigest
 
@@ -18,8 +21,26 @@ class AgyRuntimeInstaller(private val context: Context) {
 
     val runtimeDir = File(context.filesDir, "runtime")
     val rootfs = File(runtimeDir, "rootfs")
+
+    /**
+     * The runtime payload is declared as Flutter assets in pubspec.yaml, so it
+     * lands inside the APK under flutter_assets/assets/... — a raw
+     * assets.open("runtime/...") never finds it. Resolve the real key through
+     * Flutter's loader, falling back to the raw path for plain Android assets.
+     */
+    private fun openAsset(path: String): InputStream {
+        val key = runCatching {
+            FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("assets/$path")
+        }.getOrDefault("flutter_assets/assets/$path")
+        return try {
+            context.assets.open(key)
+        } catch (missing: IOException) {
+            context.assets.open(path)
+        }
+    }
+
     val manifest: Manifest by lazy {
-        val raw = context.assets.open("runtime/manifest.json").bufferedReader().use { it.readText() }
+        val raw = openAsset("runtime/manifest.json").bufferedReader().use { it.readText() }
         val json = JSONObject(raw)
         Manifest(
             runtimeVersion = json.getString("runtimeVersion"),
@@ -67,7 +88,7 @@ class AgyRuntimeInstaller(private val context: Context) {
                     onProgress(bytes.coerceAtMost(current.bytes), current.bytes)
                 }
             }
-            context.assets.open(current.archive).use { extractor.extractGzip(it) }
+            openAsset(current.archive).use { extractor.extractGzip(it) }
             check(validPayload(staging)) { "Rootfs payload is incomplete after extraction" }
             activate(current.runtimeVersion)
             onProgress(current.bytes, current.bytes)
@@ -79,7 +100,7 @@ class AgyRuntimeInstaller(private val context: Context) {
 
     private fun verifyArchive(current: Manifest) {
         val digest = MessageDigest.getInstance("SHA-256")
-        DigestInputStream(context.assets.open(current.archive), digest).use { input ->
+        DigestInputStream(openAsset(current.archive), digest).use { input ->
             val buffer = ByteArray(64 * 1024)
             while (input.read(buffer) >= 0) {
                 // Hash the exact bytes that will later be extracted.

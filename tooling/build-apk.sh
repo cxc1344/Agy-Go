@@ -86,7 +86,7 @@ flutter build apk --release --target-platform android-arm64
 
 mkdir -p "$DIST_DIR"
 APK_SOURCE="$APP_DIR/build/app/outputs/flutter-apk/app-release.apk"
-APK_TARGET="$DIST_DIR/Agy-Go-v1.1.0-arm64-release.apk"
+APK_TARGET="$DIST_DIR/Agy-Go-v1.1.1-arm64-release.apk"
 cp "$APK_SOURCE" "$APK_TARGET"
 (cd "$DIST_DIR" && sha256sum "$(basename "$APK_TARGET")" > "$(basename "$APK_TARGET").sha256")
 echo "[AGY-GO] Build complete: $APK_TARGET"
