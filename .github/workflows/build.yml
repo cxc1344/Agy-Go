@@ -30,13 +30,21 @@ jobs:
       - name: Install Android 36 build components
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
+      - name: Decode release keystore
+        run: echo "${{ secrets.AGY_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/agy-release.jks"
+
       - name: Test, synchronize runtime and build ARM64 APK
+        env:
+          AGY_KEYSTORE_PATH: ${{ runner.temp }}/agy-release.jks
+          AGY_KEYSTORE_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
+          AGY_KEY_ALIAS: ${{ secrets.AGY_KEY_ALIAS }}
+          AGY_KEY_PASSWORD: ${{ secrets.AGY_KEY_PASSWORD }}
         run: bash tooling/build-apk.sh
 
       - name: Upload APK and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: agy-go-v1.1.0-arm64
+          name: agy-go-v1.1.1-arm64
           path: |
-            dist/Agy-Go-v1.1.0-arm64-release.apk
-            dist/Agy-Go-v1.1.0-arm64-release.apk.sha256
+            dist/Agy-Go-v1.1.1-arm64-release.apk
+            dist/Agy-Go-v1.1.1-arm64-release.apk.sha256
