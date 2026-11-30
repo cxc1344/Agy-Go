@@ -37,8 +37,8 @@ jobs:
         env:
           AGY_KEYSTORE_PATH: ${{ runner.temp }}/agy-release.jks
           AGY_KEYSTORE_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
-          AGY_KEY_ALIAS: ${{ secrets.AGY_KEY_ALIAS }}
-          AGY_KEY_PASSWORD: ${{ secrets.AGY_KEY_PASSWORD }}
+          AGY_KEY_ALIAS: agygo
+          AGY_KEY_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
         run: bash tooling/build-apk.sh
 
       - name: Upload APK and checksum
