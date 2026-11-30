@@ -33,6 +33,15 @@ jobs:
       - name: Decode release keystore
         run: echo "${{ secrets.AGY_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/agy-release.jks"
 
+      - name: Diagnose keystore
+        env:
+          AGY_KEYSTORE_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
+        run: |
+          ls -l "${{ runner.temp }}/agy-release.jks" || true
+          sha256sum "${{ runner.temp }}/agy-release.jks" || true
+          keytool -list -keystore "${{ runner.temp }}/agy-release.jks" -storepass "$AGY_KEYSTORE_PASSWORD" | head -8 || true
+          keytool -importkeystore -srckeystore "${{ runner.temp }}/agy-release.jks" -srcstorepass "$AGY_KEYSTORE_PASSWORD" -srckeypass "$AGY_KEYSTORE_PASSWORD" -srcalias agygo -destkeystore /tmp/probe.p12 -deststoretype PKCS12 -deststorepass "$AGY_KEYSTORE_PASSWORD" -destkeypass "$AGY_KEYSTORE_PASSWORD" -destalias agygo -noprompt && echo "KEY RECOVERY IN CI OK" || echo "KEY RECOVERY IN CI FAILED"
+
       - name: Test, synchronize runtime and build ARM64 APK
         env:
           AGY_KEYSTORE_PATH: ${{ runner.temp }}/agy-release.jks
