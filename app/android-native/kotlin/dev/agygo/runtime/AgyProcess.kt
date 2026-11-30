@@ -22,10 +22,12 @@ class AgyProcess(private val context: Context) {
     @Volatile private var stopping = false
 
     fun isRunning(): Boolean = process?.isAlive == true
-    fun pid(): Long? = process?.pid()
+    // Android's java.lang.Process has no pid() method. PID is display-only
+    // (the UI already shows '—' for null), so report none instead of failing compile.
+    fun pid(): Long? = null
 
-    fun start(listener: Listener): Long {
-        if (isRunning()) return process!!.pid()
+    fun start(listener: Listener): Long? {
+        if (isRunning()) return null
         require(File(rootfsDir, "usr/local/bin/node").isFile) { "Node.js is missing from the installed rootfs" }
         require(File(rootfsDir, "opt/agy-go/runtime-supervisor.sh").isFile) { "Runtime supervisor is missing" }
         require(prootBin.isFile) { "libproot.so is not packaged for this ABI" }
@@ -66,7 +68,7 @@ class AgyProcess(private val context: Context) {
             if (process === launched) process = null
             if (!stopping) listener.onExit(code)
         }, "agy-proot-exit").start()
-        return launched.pid()
+        return null
     }
 
     /** Returns parsed health only when the HTTP envelope and agy readiness both pass. */
