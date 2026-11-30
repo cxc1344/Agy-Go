@@ -31,6 +31,10 @@ android {
             val keystorePath = System.getenv("AGY_KEYSTORE_PATH")
             if (keystorePath != null) {
                 storeFile = file(keystorePath)
+                // The keystore is PKCS12 (keytool default); pin the type so
+                // AGP does not guess JKS from the .jks file name and fail to
+                // recover the key at packageRelease time.
+                storeType = "PKCS12"
                 storePassword = System.getenv("AGY_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("AGY_KEY_ALIAS")
                 keyPassword = System.getenv("AGY_KEY_PASSWORD")
