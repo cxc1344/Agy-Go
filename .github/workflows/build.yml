@@ -31,9 +31,9 @@ jobs:
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Decode release keystore
-              env:
-                        AGY_KEYSTORE_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
-                                run: openssl enc -d -aes-256-cbc -pbkdf2 -a -in signing/agy-go-release.jks.enc -out "${{ runner.temp }}/agy-release.jks" -pass env:AGY_KEYSTORE_PASSWORD
+        env:
+          AGY_KEYSTORE_PASSWORD: ${{ secrets.AGY_KEYSTORE_PASSWORD }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -a -in signing/agy-go-release.jks.enc -out "${{ runner.temp }}/agy-release.jks" -pass env:AGY_KEYSTORE_PASSWORD
 
       - name: Diagnose keystore
         env:
