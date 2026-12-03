@@ -1,3 +1,5 @@
+> **气死我了，安卓前台也杀进程，烂尾了，我不干了。** —— 2026-12-03，真机验收现场
+
 # Agy-Go v1.1.0
 
 面向 Google Antigravity 官方 `agy` CLI 的 Android 本机客户端。原生聊天不再返回固定文案，而是把指令发送到手机 PRoot 沙箱中的官方 `agy`，通过官方 stream-json 协议接收流式回复和工具事件。官方 WebView 页保留。
